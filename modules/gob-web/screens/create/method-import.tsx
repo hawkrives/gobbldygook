@@ -7,13 +7,13 @@ import {
   type PartialStudent,
 } from "@gob/school-st-olaf-college-sis-import"
 import { List, type Collection } from "immutable"
-import { getCourse } from "../../helpers/get-courses.ts"
+import { getCourse, isCourseNotFound } from "../../helpers/get-courses.ts"
 import { StudentSummary } from "../../modules/student/student-summary.tsx"
 import { action as initStudent } from "../../redux/students/actions/init-student.ts"
 import { connect, type ConnectedProps } from "react-redux"
 import type { RouteComponentProps } from "@reach/router"
 import type { Course as CourseType, Result } from "@gob/types"
-import { Student, Schedule } from "@gob/object-student"
+import type { CourseLookupFunc, Schedule, Student } from "@gob/object-student"
 import { Header } from "./components.ts"
 import "./method-import.scss"
 
@@ -31,6 +31,20 @@ type State = {
   student: Student | null
   rawStudentText: string
   parsedStudentText: PartialStudent | null
+}
+
+// convertStudent treats every failed lookup as a course that isn't in the
+// catalog, and permanently replaces it with a fabrication. Stop the import
+// instead if we couldn't find out whether the course exists.
+const getCourseForImport: CourseLookupFunc = async (clbid, ...args) => {
+  let course = await getCourse(clbid, ...args)
+  if (course.error && !isCourseNotFound(course)) {
+    throw new Error(
+      `Could not load course ${clbid} (${course.result.message}). Check your connection, then try again.`,
+      { cause: course.result },
+    )
+  }
+  return course
 }
 
 class SISImportScreen extends React.Component<Props, State> {
@@ -51,15 +65,25 @@ class SISImportScreen extends React.Component<Props, State> {
       return
     }
 
-    this.setState(() => ({ status: "processing" }))
+    this.setState(() => ({ status: "processing", error: null, student: null }))
+
+    // the text may be replaced while this import is still running
+    let isCurrent = () => this.state.parsedStudentText === parsedStudentText
 
     try {
-      let student = await convertStudent(parsedStudentText, getCourse)
-      this.setState(() => ({ student }))
+      let student = await convertStudent(parsedStudentText, getCourseForImport)
+      if (isCurrent()) {
+        this.setState(() => ({ status: "ready", student }))
+      }
     } catch (error) {
       console.warn(error)
-      // convertStudent and getCourse throw Errors
-      this.setState(() => ({ error: serializeError(error as Error) }))
+      if (isCurrent()) {
+        // convertStudent and getCourseForImport throw Errors
+        this.setState(() => ({
+          status: "pending",
+          error: serializeError(error as Error),
+        }))
+      }
     }
   }
 
@@ -90,7 +114,12 @@ class SISImportScreen extends React.Component<Props, State> {
     } catch (error) {
       console.warn(error)
       // JSON.parse throws SyntaxErrors
-      this.setState(() => ({ error: error as SyntaxError }))
+      this.setState(() => ({
+        status: "pending",
+        error: error as SyntaxError,
+        student: null,
+        parsedStudentText: null,
+      }))
       return
     }
 
@@ -159,6 +188,12 @@ class SISImportScreen extends React.Component<Props, State> {
             </summary>
             <pre className="error-stack">{error.stack}</pre>
           </details>
+        )}
+
+        {error && parsedStudentText && (
+          <RaisedButton onClick={() => void this.handleImportData()}>
+            Try Again
+          </RaisedButton>
         )}
 
         {student && <StudentInfo student={student} />}

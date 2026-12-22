@@ -4,6 +4,7 @@ import {
   getCourse,
   getCourseFromDatabase,
   getCourseFromNetwork,
+  isCourseNotFound,
 } from "../get-courses.ts"
 
 const { databaseGet } = vi.hoisted(() => ({
@@ -70,5 +71,35 @@ describe("retrying after a failed request", () => {
       error: false,
       result: course(clbid),
     })
+  })
+})
+
+describe("failed lookups", () => {
+  beforeEach(() => {
+    databaseGet.mockReset().mockResolvedValue(undefined)
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it.each([
+    ["a 404", () => Promise.resolve(new Response("", { status: 404 })), true],
+    ["a 500", () => Promise.resolve(new Response("", { status: 500 })), false],
+    [
+      "a network failure",
+      () => Promise.reject(new TypeError("Failed to fetch")),
+      false,
+    ],
+  ])("%s names the course", async (_, respond, notFound) => {
+    vi.stubGlobal("fetch", respond)
+
+    const lookup = await getCourse("0000001004", 20171)
+
+    expect(lookup).toMatchObject({
+      error: true,
+      meta: { clbid: "0000001004", term: 20171 },
+    })
+    expect(isCourseNotFound(lookup)).toBe(notFound)
   })
 })

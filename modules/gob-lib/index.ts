@@ -1,5 +1,5 @@
 export { compareProps } from "./compare-props.ts"
-export { AuthError, NetworkError } from "./errors.ts"
+export { AuthError, HttpError, NetworkError } from "./errors.ts"
 export { status, classifyFetchErrors, json, text } from "./fetch-helpers.ts"
 export { findMissingNumber } from "./find-missing-number.ts"
 export { findWordForProgress } from "./find-word-for-progress.ts"

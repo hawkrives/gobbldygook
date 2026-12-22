@@ -1,5 +1,5 @@
 import { db } from "./db.ts"
-import { status, json } from "@gob/lib"
+import { HttpError, status, json } from "@gob/lib"
 import type { Course as CourseType, Result } from "@gob/types"
 import type { List } from "immutable"
 
@@ -65,6 +65,17 @@ export function getCourseFromDatabase(clbid: string): Promise<CourseType> {
   return dbRequest
 }
 
+// Whether a lookup failed because the course doesn't exist, rather than because
+// it couldn't be loaded (such as when offline), which may work if tried again.
+export function isCourseNotFound(
+  lookup: Readonly<{
+    error: boolean
+    meta?: Readonly<Record<string, unknown>>
+  }>,
+): boolean {
+  return lookup.error && lookup.meta?.["notFound"] === true
+}
+
 // Gets a course from the database.
 export async function getCourse(
   clbid: string,
@@ -93,7 +104,7 @@ export async function getCourse(
       return {
         error: true,
         result: new Error(`Could not find ${clbid}`),
-        meta: { clbid, term },
+        meta: { clbid, term, notFound: true },
       }
     }
     return { error: false, result: course }
@@ -101,6 +112,11 @@ export async function getCourse(
     return {
       error: true,
       result: error instanceof Error ? error : new Error(String(error)),
+      meta: {
+        clbid,
+        term,
+        notFound: error instanceof HttpError && error.status === 404,
+      },
     }
   }
 }
