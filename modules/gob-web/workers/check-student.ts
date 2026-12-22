@@ -2,8 +2,8 @@ import uniqueId from "lodash/uniqueId.js"
 import CheckStudentWorker from "./check-student.worker.ts?worker"
 import type { ParsedHansonFile } from "@gob/hanson-format"
 import type { EvaluationResult } from "@gob/examine-student"
-import { Student } from "@gob/object-student"
-import { getCourse } from "../helpers/get-courses.ts"
+import type { CourseLookupFunc, Student } from "@gob/object-student"
+import { getCourse, isCourseNotFound } from "../helpers/get-courses.ts"
 import mem from "mem"
 import QuickLRU from "quick-lru"
 
@@ -23,6 +23,15 @@ async function checkStudentAgainstArea(
   student: Student,
   area: Readonly<ParsedHansonFile>,
 ): Promise<EvaluationResult> {
+  let missedCourse = false
+  const lookup: CourseLookupFunc = async (...args) => {
+    let course = await getCourse(...args)
+    if (course.error && !isCourseNotFound(course)) {
+      missedCourse = true
+    }
+    return course
+  }
+
   return new Promise((resolve) => {
     const sourceId = uniqueId()
     function onMessage({ data: messageData }: MessageEvent<string>) {
@@ -51,7 +60,12 @@ async function checkStudentAgainstArea(
       }
     }
     worker.addEventListener("message", onMessage)
-    void student.activeCourses(getCourse).then((courses) => {
+    void student.activeCourses(lookup).then((courses) => {
+      if (missedCourse) {
+        // this result will lack a course that may load next time
+        resultCache.delete(cacheKey([student, area]))
+      }
+
       let { fulfillments, overrides, name } = student
       let msg = JSON.stringify({
         id: sourceId,
@@ -66,11 +80,19 @@ async function checkStudentAgainstArea(
   })
 }
 
+// Key on the whole student, not just its id, so that edits to the plan
+// get re-checked instead of returning the cached result.
+const cacheKey = ([student, area]: ReadonlyArray<unknown>) =>
+  JSON.stringify([student, area])
+
+const resultCache = new QuickLRU<
+  string,
+  { data: Promise<EvaluationResult>; maxAge: number }
+>({ maxSize: 8 })
+
 const memoized: typeof checkStudentAgainstArea = mem(checkStudentAgainstArea, {
-  cache: new QuickLRU({ maxSize: 8 }),
-  // Key on the whole student, not just its id, so that edits to the plan
-  // get re-checked instead of returning the cached result.
-  cacheKey: ([student, area]) => JSON.stringify([student, area]),
+  cache: resultCache,
+  cacheKey,
   maxAge: 60000,
 })
 
