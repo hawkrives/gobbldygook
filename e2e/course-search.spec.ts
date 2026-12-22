@@ -96,6 +96,18 @@ test.describe("course search", () => {
     ).toBeVisible()
   })
 
+  test("can show results without grouping them", async ({ page }) => {
+    await page.goto("/search")
+    await search(page, "software")
+    await expect(resultTitles(page)).toHaveCount(YEARS.length)
+
+    await page
+      .getByRole("combobox", { name: "Group by:" })
+      .selectOption({ label: "None" })
+    await expect(resultTitles(page)).toHaveCount(YEARS.length)
+    await expect(page.getByRole("heading", { level: 3 })).toHaveCount(0)
+  })
+
   test("says when nothing matches", async ({ page }) => {
     await page.goto("/search")
     await search(page, "basket weaving")
