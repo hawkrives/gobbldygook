@@ -31,14 +31,15 @@ export function getCourseFromNetwork(clbid: string): Promise<CourseType> {
   const path = `${baseUrl}/courses/${dir}/${id}.json`
 
   // the course data is trusted to have the shape of a Course
-  let request = fetch(path).then(status).then(json) as Promise<CourseType>
+  let response = fetch(path).then(status).then(json) as Promise<CourseType>
+
+  // only requests in progress are shared; a failed one must not be kept, or the
+  // course could never be loaded again
+  let request = response.finally(() => networkCache.delete(clbid))
 
   networkCache.set(clbid, request)
 
-  return request.then((course) => {
-    networkCache.delete(clbid)
-    return course
-  })
+  return request
 }
 
 const courseCache: Map<string, Promise<CourseType>> = new Map()
@@ -57,13 +58,11 @@ export function getCourseFromDatabase(clbid: string): Promise<CourseType> {
       let { profWords: _p, words: _w, sourcePath: _s, ...course } = stored
       return course
     })
+    .finally(() => courseCache.delete(clbid))
 
   courseCache.set(clbid, dbRequest)
 
-  return dbRequest.then((course) => {
-    courseCache.delete(clbid)
-    return course
-  })
+  return dbRequest
 }
 
 // Gets a course from the database.
