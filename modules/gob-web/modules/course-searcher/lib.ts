@@ -45,7 +45,8 @@ function DEPARTMENT(course: CourseType): string {
 }
 
 function NUMBER(course: CourseType): string {
-  return String(course.number)
+  // zero-padded so that the strings sort numerically
+  return String(course.number).padStart(5, "0")
 }
 
 function SECTION(course: CourseType): string {
@@ -67,7 +68,7 @@ function SEMESTER(course: CourseType): string {
 }
 
 const GROUP_BY_TO_KEY: Readonly<
-  Record<GROUP_BY_KEY, ((course: CourseType) => string) | null>
+  Record<GROUP_BY_KEY, (course: CourseType) => string>
 > = {
   day: DAY_OF_WEEK,
   department: DEPARTMENT,
@@ -76,7 +77,7 @@ const GROUP_BY_TO_KEY: Readonly<
   term: (course) => [YEAR(course), SEMESTER(course)].join(""),
   time: TIME_OF_DAY,
   year: YEAR,
-  none: null,
+  none: () => "",
 }
 
 const SORT_BY_TO_KEY: Readonly<
@@ -130,15 +131,14 @@ export function sortAndGroup(
     results = results.filter((c) => c.year === year)
   }
 
-  for (let comparator of SORT_BY_TO_KEY[sorting]) {
+  // The keys are listed from most- to least-significant. Because sortBy is
+  // stable, we apply them in reverse so that the first key takes precedence.
+  for (let comparator of [...SORT_BY_TO_KEY[sorting]].reverse()) {
     results = results.sortBy(comparator)
   }
 
   let grouper = GROUP_BY_TO_KEY[grouping]
   let titleGrouper = GROUP_BY_TO_TITLE[grouping]
-  if (!grouper) {
-    throw new Error(`unknown grouping function "${grouping}"`)
-  }
 
   let nestedResults = results
     .groupBy(grouper)
@@ -151,7 +151,7 @@ export function sortAndGroup(
     nestedResults = nestedResults.reverse()
   }
 
-  let filterableKeys = [...nestedResults.keys()].map(String)
+  let filterableKeys = [...nestedResults.keys()].map(String).filter(Boolean)
 
   let finalResults: List<string | CourseType>
 
@@ -164,7 +164,8 @@ export function sortAndGroup(
     finalResults = nestedResults
       .map((val, key) => [key, val] as const)
       .toList()
-      .flatMap(([k, v]): Array<string | CourseType> => [k, ...v])
+      // ungrouped results have an empty title, so they don't get a header
+      .flatMap(([k, v]): Array<string | CourseType> => (k ? [k, ...v] : [...v]))
   }
 
   console.timeEnd("query: grouping/sorting")
