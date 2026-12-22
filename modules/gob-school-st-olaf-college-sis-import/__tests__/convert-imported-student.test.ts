@@ -78,4 +78,16 @@ describe("convertStudent", () => {
       expect(actualSchedules).toContainEqual(expected)
     }
   })
+
+  it("gives fabrications the level of their course number", async () => {
+    let actual = await convertStudent(sample, getCourseMock)
+
+    let levels = Object.fromEntries(
+      actual.fabrications.map((c) => [c.clbid, c.level]).toArray(),
+    ) as Record<string, number>
+
+    // AS/PS 245 and ASIAN 240
+    expect(levels["0000103314"]).toBe(200)
+    expect(levels["0000103404"]).toBe(200)
+  })
 })

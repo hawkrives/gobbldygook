@@ -63,9 +63,7 @@ function fleshOutSisFabrication(input: PartialCourse): CourseType {
   let revisions: CourseType["revisions"] = []
   let notes = ""
   let description: Array<string> = []
-  let level = Math.floor(
-    (parseInt(String(number).replace(/^[0-9]/g, "")) / 100) * 100,
-  )
+  let level = Math.floor(parseInt(String(number), 10) / 100) * 100
 
   return {
     clbid,
