@@ -1,10 +1,10 @@
-import { NetworkError } from "./errors.ts"
+import { HttpError, NetworkError } from "./errors.ts"
 export function status(response: Response): Response {
   if (response.status >= 200 && response.status < 300) {
     return response
   }
 
-  throw new Error(response.statusText)
+  throw new HttpError(response.status, response.statusText)
 }
 export function classifyFetchErrors(err: Error) {
   if (err instanceof TypeError && err.message === "Failed to fetch") {

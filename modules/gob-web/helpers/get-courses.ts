@@ -1,5 +1,5 @@
 import { db } from "./db.ts"
-import { status, json } from "@gob/lib"
+import { HttpError, status, json } from "@gob/lib"
 import type { Course as CourseType, Result } from "@gob/types"
 import type { List } from "immutable"
 
@@ -31,14 +31,15 @@ export function getCourseFromNetwork(clbid: string): Promise<CourseType> {
   const path = `${baseUrl}/courses/${dir}/${id}.json`
 
   // the course data is trusted to have the shape of a Course
-  let request = fetch(path).then(status).then(json) as Promise<CourseType>
+  let response = fetch(path).then(status).then(json) as Promise<CourseType>
+
+  // only requests in progress are shared; a failed one must not be kept, or the
+  // course could never be loaded again
+  let request = response.finally(() => networkCache.delete(clbid))
 
   networkCache.set(clbid, request)
 
-  return request.then((course) => {
-    networkCache.delete(clbid)
-    return course
-  })
+  return request
 }
 
 const courseCache: Map<string, Promise<CourseType>> = new Map()
@@ -57,13 +58,22 @@ export function getCourseFromDatabase(clbid: string): Promise<CourseType> {
       let { profWords: _p, words: _w, sourcePath: _s, ...course } = stored
       return course
     })
+    .finally(() => courseCache.delete(clbid))
 
   courseCache.set(clbid, dbRequest)
 
-  return dbRequest.then((course) => {
-    courseCache.delete(clbid)
-    return course
-  })
+  return dbRequest
+}
+
+// Whether a lookup failed because the course doesn't exist, rather than because
+// it couldn't be loaded (such as when offline), which may work if tried again.
+export function isCourseNotFound(
+  lookup: Readonly<{
+    error: boolean
+    meta?: Readonly<Record<string, unknown>>
+  }>,
+): boolean {
+  return lookup.error && lookup.meta?.["notFound"] === true
 }
 
 // Gets a course from the database.
@@ -94,7 +104,7 @@ export async function getCourse(
       return {
         error: true,
         result: new Error(`Could not find ${clbid}`),
-        meta: { clbid, term },
+        meta: { clbid, term, notFound: true },
       }
     }
     return { error: false, result: course }
@@ -102,6 +112,11 @@ export async function getCourse(
     return {
       error: true,
       result: error instanceof Error ? error : new Error(String(error)),
+      meta: {
+        clbid,
+        term,
+        notFound: error instanceof HttpError && error.status === 404,
+      },
     }
   }
 }
