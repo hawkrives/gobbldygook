@@ -115,8 +115,8 @@ class App {
 
   /**
    * Opens the app and waits for the load-data worker to put every fixture
-   * course and area into IndexedDB. Screens that read areas only do so when
-   * they mount, so most tests should start here.
+   * course and area into IndexedDB. Most tests should start here, so they
+   * don't depend on how fast the data loads.
    */
   async loadData() {
     await this.page.goto("/")

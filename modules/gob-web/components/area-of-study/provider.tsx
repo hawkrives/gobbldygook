@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { db } from "../../helpers/db.ts"
+import { areasSettled } from "../../helpers/areas-settled.ts"
 import type { HansonFile } from "@gob/hanson-format"
 
 type Props = Readonly<{
@@ -29,8 +30,14 @@ export class AreaOfStudyProvider extends React.PureComponent<Props, State> {
 
   cacheAreas = async () => {
     // the areas store holds the area files as they were downloaded
-    let areas = await db.store("areas").getAll<HansonFile>()
+    let read = () => db.store("areas").getAll<HansonFile>()
 
+    // offer what's already here, then read again once the download is done
+    let stored = await read()
+    this.setState(() => ({ areas: stored }))
+
+    await areasSettled()
+    let areas = await read()
     this.setState(() => ({ areas, loading: false }))
   }
 

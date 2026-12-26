@@ -86,6 +86,11 @@ export class AreaPicker extends React.PureComponent<Props> {
                 isLoading={loading}
                 name={id}
                 options={options}
+                noOptionsMessage={() =>
+                  areas.length === 0
+                    ? "Couldn’t download the areas. Reload to try again."
+                    : "No options"
+                }
                 onChange={this.handleChange}
                 value={selections}
               />

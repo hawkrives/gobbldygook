@@ -19,31 +19,35 @@ async function main({ data }: MessageEvent<string>) {
   // workers/load-data only sends LoadDataMessages
   let message = JSON.parse(data) as LoadDataMessage
 
-  switch (message.type) {
-    case "check-idb-in-worker-support": {
-      let supportState = checkIdbInWorkerSupport()
-      sendMessage({ id: message.id, supported: supportState })
-      return
-    }
-    case "load-from-info": {
-      let { url, path } = message
-      await loadFiles(url, path)
-      break
-    }
-    case "load-term-data": {
-      let { term, courseInfoUrl, path } = message
-      await loadTerm(term, courseInfoUrl, path)
-      break
-    }
-    case "dispatch": {
-      break
-    }
-    default: {
-      message satisfies never
-    }
+  if (message.type === "check-idb-in-worker-support") {
+    let supportState = checkIdbInWorkerSupport()
+    sendMessage({ id: message.id, supported: supportState })
+    return
   }
 
-  sendMessage({ id: message.id })
+  // reply even when loading fails, because the app waits for an answer
+  try {
+    switch (message.type) {
+      case "load-from-info": {
+        let { url, path } = message
+        await loadFiles(url, path)
+        break
+      }
+      case "load-term-data": {
+        let { term, courseInfoUrl, path } = message
+        await loadTerm(term, courseInfoUrl, path)
+        break
+      }
+      case "dispatch": {
+        break
+      }
+      default: {
+        message satisfies never
+      }
+    }
+  } finally {
+    sendMessage({ id: message.id })
+  }
 }
 
 if (IS_WORKER) {
