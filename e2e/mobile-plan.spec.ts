@@ -92,15 +92,17 @@ test.describe("student plan on a phone", () => {
   test("keeps each tab's scroll position", async ({ page }) => {
     // short enough that the plan has somewhere to scroll
     await page.setViewportSize({ width: 390, height: 500 })
-    await expect(semester(page, label("Spring", FIRST_YEAR + 1))).toContainText(
-      "credits",
-    )
+    // while courses load, the page grows and the browser moves the scroll
+    // position to match, so wait for them all
+    await expect(page.getByText("Hardware Design")).toBeVisible()
+    await expect(page.getByText("Principles of Computer Science")).toBeVisible()
+    await expect(page.getByText("Loading…")).toHaveCount(0)
     await page.evaluate(() => {
       window.scrollTo(0, 200)
     })
     await tab(page, "Requirements").tap()
     await expect(
-      page.getByRole("heading", { name: "Computer Science" }),
+      page.getByRole("heading", { name: "Computer Science", exact: true }),
     ).toBeVisible()
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
 
