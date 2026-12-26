@@ -16,6 +16,11 @@ const Container = styled.div`
   padding-left: var(--page-edge-padding);
   padding-right: var(--page-edge-padding);
 
+  @media all and (max-width: 899.98px) {
+    display: block;
+    padding: 0;
+  }
+
   @media all and (min-width: 900px) {
     grid-template-columns: 280px minmax(0, 1fr) 280px;
   }

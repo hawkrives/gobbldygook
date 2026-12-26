@@ -26,6 +26,8 @@ import CourseRemovalBox from "../../components/course-removal-box.tsx"
 import { ConnectedSidebarToolbar } from "../../components/sidebar-toolbar.tsx"
 import { AreaOfStudySidebar } from "../../modules/student/area-of-study-sidebar.tsx"
 import { StudentSummary } from "../../modules/student/student-summary.tsx"
+import { MobileStudent } from "../../modules/mobile/mobile-student.tsx"
+import { useIsMobile } from "../../modules/mobile/use-is-mobile.ts"
 
 type SidebarProps = Readonly<RouteComponentProps> &
   Readonly<{ student: Undoable<Student> }>
@@ -80,6 +82,7 @@ export default function StudentIndex(
   props: RouteComponentProps<{ studentId: string }>,
 ) {
   let { location, studentId, navigate } = props
+  let isMobile = useIsMobile()
 
   if (studentId === undefined || studentId === "") {
     return <p>Student could not be loaded.</p>
@@ -95,27 +98,37 @@ export default function StudentIndex(
     <StudentOverview studentId={studentId}>
       {({ student }) => (
         <>
-          <Router>
-            <StatusSidebar default student={student} />
-
-            <TermSidebar
-              path="/term/:term"
-              student={student}
+          {isMobile ? (
+            <MobileStudent
               navigate={navigate}
+              queryString={location.search}
+              student={student}
             />
-          </Router>
+          ) : (
+            <>
+              <Router>
+                <StatusSidebar default student={student} />
 
-          <Router>
-            <CourseTable default student={student.present} />
+                <TermSidebar
+                  path="/term/:term"
+                  student={student}
+                  navigate={navigate}
+                />
+              </Router>
 
-            <SemesterDetail student={student.present} path="/term/:term" />
-          </Router>
+              <Router>
+                <CourseTable default student={student.present} />
 
-          <SearchSidebar
-            term={params.get("term")}
-            student={student}
-            navigate={navigate}
-          />
+                <SemesterDetail student={student.present} path="/term/:term" />
+              </Router>
+
+              <SearchSidebar
+                term={params.get("term")}
+                student={student}
+                navigate={navigate}
+              />
+            </>
+          )}
 
           {params.has("share") && (
             <ShareStudentOverlay
