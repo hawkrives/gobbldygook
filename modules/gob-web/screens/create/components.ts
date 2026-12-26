@@ -13,7 +13,7 @@ export const Header = styled.header`
 
 export const Choices = styled.section`
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
   grid-gap: 1em;
 
   button {

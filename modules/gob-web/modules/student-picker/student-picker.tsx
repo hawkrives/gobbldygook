@@ -37,8 +37,10 @@ const StudentListButton = styled(FlatButton)`
 const Overview = styled.div`
   display: flex;
   flex-direction: column;
+  box-sizing: content-box;
   max-width: 45em;
   margin: 0 auto;
+  padding: 0 var(--page-edge-padding);
 `
 
 const StudentListToolbarWrapper = styled.div`
@@ -47,6 +49,7 @@ const StudentListToolbarWrapper = styled.div`
   align-items: center;
   justify-content: space-around;
   margin-bottom: 1em;
+  text-align: center;
 `
 
 const AppTitle = styled.header`

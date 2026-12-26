@@ -122,3 +122,28 @@ test.describe("student plan on a phone", () => {
     }
   })
 })
+
+test.describe("other screens on a phone", () => {
+  const screens = [
+    { path: "/", text: /Sorting by/ },
+    { path: "/create", text: "Create Manually" },
+    { path: "/create/manual", text: "Manually Create" },
+    { path: "/search", text: "Search for something!" },
+  ]
+
+  for (let { path, text } of screens) {
+    test(`${path} keeps its text off the screen edges`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.goto(path)
+
+      let box = await page.getByText(text).boundingBox()
+      expect(box?.x).toBeGreaterThanOrEqual(15)
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(305)
+
+      let extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      )
+      expect(extra).toBeLessThanOrEqual(0)
+    })
+  }
+})

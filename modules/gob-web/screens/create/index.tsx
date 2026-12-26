@@ -35,7 +35,7 @@ const NewStudentPage = styled(Card)`
   margin: 40px auto;
 
   max-width: 40em;
-  width: 100%;
+  width: calc(100% - 2 * var(--page-edge-padding));
 
   padding: 20px;
 `

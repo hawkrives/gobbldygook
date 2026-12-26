@@ -5,7 +5,7 @@ import styled from "styled-components"
 
 let Container = styled.div`
   max-width: 40em;
-  min-width: 320px;
+  width: calc(100% - 2 * var(--page-edge-padding));
   margin: 3rem auto;
 
   .course-search--results_sizer {
