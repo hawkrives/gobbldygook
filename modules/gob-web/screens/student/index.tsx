@@ -25,6 +25,8 @@ const SearchSidebar = Loadable<
 import CourseRemovalBox from "../../components/course-removal-box.tsx"
 import { ConnectedSidebarToolbar } from "../../components/sidebar-toolbar.tsx"
 import { AreaOfStudySidebar } from "../../modules/student/area-of-study-sidebar.tsx"
+import { AuditPanel, AuditProvider } from "../../modules/audit/index.ts"
+import type AuditScreenComponent from "../../modules/audit/audit-screen.tsx"
 import { StudentSummary } from "../../modules/student/student-summary.tsx"
 
 type SidebarProps = Readonly<RouteComponentProps> &
@@ -41,6 +43,7 @@ const StatusSidebar = ({ student }: SidebarProps) => (
     <CourseRemovalBox student={student.present} />
     <StudentSummary student={student.present} randomizeHello={true} />
     <AreaOfStudySidebar student={student.present} />
+    <AuditPanel studentId={student.present.id} />
   </Sidebar>
 )
 
@@ -65,10 +68,22 @@ const SemesterDetail = Loadable<
   loading: LoadingComponent,
 })
 
-const TermSidebar = ({ student }: SidebarProps) => (
+const AuditScreen = Loadable<
+  RouteComponentProps & React.ComponentProps<typeof AuditScreenComponent>
+>({
+  loader: () =>
+    import("../../modules/audit/audit-screen.tsx").then((m) => m.default),
+  loading: LoadingComponent,
+})
+
+/** The toolbar alone, for pages that need the room. */
+const ToolbarSidebar = ({
+  student,
+  backTo = "picker",
+}: SidebarProps & Readonly<{ backTo?: "picker" | "overview" }>) => (
   <Sidebar>
     <ConnectedSidebarToolbar
-      backTo="picker"
+      backTo={backTo}
       search={false}
       share={true}
       student={student}
@@ -90,32 +105,39 @@ export default function StudentIndex(
   }
 
   let params = new URLSearchParams(location.search)
+  let isAudit = location.pathname.endsWith("/audit")
 
   return (
     <StudentOverview studentId={studentId}>
       {({ student }) => (
-        <>
+        <AuditProvider student={student.present}>
           <Router>
             <StatusSidebar default student={student} />
 
-            <TermSidebar
+            <ToolbarSidebar
               path="/term/:term"
               student={student}
               navigate={navigate}
             />
+
+            <ToolbarSidebar path="/audit" backTo="overview" student={student} />
           </Router>
 
           <Router>
             <CourseTable default student={student.present} />
 
             <SemesterDetail student={student.present} path="/term/:term" />
+
+            <AuditScreen student={student.present} path="/audit" />
           </Router>
 
-          <SearchSidebar
-            term={params.get("term")}
-            student={student}
-            navigate={navigate}
-          />
+          {!isAudit && (
+            <SearchSidebar
+              term={params.get("term")}
+              student={student}
+              navigate={navigate}
+            />
+          )}
 
           {params.has("share") && (
             <ShareStudentOverlay
@@ -123,7 +145,7 @@ export default function StudentIndex(
               navigate={navigate}
             />
           )}
-        </>
+        </AuditProvider>
       )}
     </StudentOverview>
   )

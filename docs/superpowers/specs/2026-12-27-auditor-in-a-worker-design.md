@@ -180,6 +180,9 @@ checked** when it depends on something we don't have:
 - **Grades, and S/U.** A "C or higher" rule is not checked when it looks met.
   If it is unmet even with straight As, it is not met. GPA rules are never
   checked.
+  When the courses are all there and only grades could undo it, the screen says
+  "Covered, if your grades are high enough" instead. Rules that also need
+  something else, and limits on S/U courses, still say "Not checked".
 - **Maximums and exact counts** over tags, grades or S/U are never checked.
 - **Performances, recitals and proficiency exams.** We don't send these, so an
   unmet rule is not checked. A proficiency met by a course stands.
@@ -196,6 +199,7 @@ The headline for an area is one of:
 - **Not yet**, with what is missing, when the search finished
 - **Not in the best match so far**, with what is missing, when it was cut off
 - **On track**, when everything checkable is done, in progress or registered
+- **On track, if your grades are high enough**, when nothing else is in doubt
 - **On track, as far as we can check**, listing what we could not
 - **We can't check this yet**, when no course counts toward anything we could
   check. Some concentrations, such as Public Health Studies, are only tag
@@ -220,10 +224,11 @@ keep planning while it runs. A small line in the sidebar covers each stage:
 - "Checking your major (1 of 2)", with a bar. If the search can finish, the bar
   shows combinations tried. If the estimate is far too big, a percentage would
   sit at zero, so the bar shows time toward the 60 seconds instead.
-- "Best match found in 60 seconds" or "Finished", and a Stop button throughout
+- "Finished", or "Finished. Some areas ran out of time", and a Stop button
+  throughout
 
-The first round's result stays on screen while the second runs, marked "Still
-looking for a better match". Requirements may change from not met to met, so
+The first round's result stays on screen while the second runs, marked "Best
+match found so far". The progress line says "Looking for a better match". Requirements may change from not met to met, so
 the headline does not say "Not yet" unless the search finishes.
 
 It opens from a "Try the new audit" link in the student's sidebar. The current
@@ -243,7 +248,7 @@ not in the saved student.
 - **Worker:** the 60-second limit (with a fake clock), both rounds, progress,
   Stop, a newer plan replacing an older one, errors and
   retry, and a missing file answered with `index.html`.
-- **Browsers:** Playwright in Chromium and WebKit, at phone and desktop sizes.
+- **Browsers:** Playwright in Chromium, Firefox and WebKit, at phone and desktop sizes.
   WebKit is not a real iPhone, so memory and load time also need a check on
   one before the link is shown to everyone.
 

@@ -2,8 +2,8 @@
 node = "24"
 
 [tasks]
-"build" = { dir = "{{ config_root }}/modules/gob-web", run = "node --run build" }
-"build-dev" = { dir = "{{ config_root }}/modules/gob-web", run = "node --run build-dev" }
+"build" = { depends = ["fetch-auditor"], dir = "{{ config_root }}/modules/gob-web", run = "node --run build" }
+"build-dev" = { depends = ["fetch-auditor"], dir = "{{ config_root }}/modules/gob-web", run = "node --run build-dev" }
 "build-peg" = { dir = "{{ config_root }}/modules/gob-hanson-format", run = "node --run build" }
 "changeset" = { run = "./node_modules/.bin/changeset", description = "Record a user-facing change for the changelog" }
 "check" = { depends = [
@@ -22,7 +22,7 @@ node = "24"
 "format" = "./node_modules/.bin/oxfmt '{*,.*,{.circleci,modules,config,scripts,e2e}/**/*}.{js,mjs,mts,ts,tsx,json,scss,yml,yaml,md}'"
 "format-check" = "./node_modules/.bin/oxfmt --check '{*,.*,{.circleci,modules,config,scripts,e2e}/**/*}.{js,mjs,mts,ts,tsx,json,scss,yml,yaml,md}'"
 "netlify" = "mise run build"
-"start" = { dir = "{{ config_root }}/modules/gob-web", run = "node --run start" }
+"start" = { depends = ["fetch-auditor"], dir = "{{ config_root }}/modules/gob-web", run = "node --run start" }
 "test" = { depends = ["fetch-auditor"], run = "./node_modules/.bin/vitest run" }
 "typecheck" = { run = [
   "./node_modules/.bin/tsc -p .",
