@@ -1,6 +1,6 @@
 # Run the Degreepath auditor in Gobbldygook
 
-Status: draft, waiting for review
+Status: approved. Building in the order below
 
 ## Goal
 
@@ -147,6 +147,8 @@ not a blank. It returns a tree of requirements, each with:
 - the courses that counted
 - courses that matched but were already used by another requirement
 - how many are needed and how many are there
+- whether the auditor's best match used it at all. In "one of these three", the
+  other two come back looking unmet
 - the message, cleaned: `stolaf-areas` messages contain HTML, so only text,
   lists and `https` links are kept
 
@@ -162,8 +164,16 @@ checked** when it depends on something we don't have:
   `csci_designated_electives`. They live in the college's own system, and
   publishing them will take a while. An unmet "at
   least" rule that uses tags is not checked. If it is met anyway, it stands.
-  A rule that excludes tagged courses, or sets a maximum, is never checked.
-- **Grades.** GPA and "C or higher" rules are never checked, met or not.
+  A rule that excludes tagged courses is not checked when it looks met.
+- **Grades, and S/U.** A "C or higher" rule is not checked when it looks met.
+  If it is unmet even with straight As, it is not met. GPA rules are never
+  checked.
+- **Maximums and exact counts** over tags, grades or S/U are never checked.
+- **Performances, recitals and proficiency exams.** We don't send these, so an
+  unmet rule is not checked. A proficiency met by a course stands.
+- **Courses already claimed elsewhere.** A rule that counts them, such as "six
+  of these at the 300 level", is not checked when it is unmet and a tag rule in
+  the same area was not checked.
 
 It moves up the tree only when it matters. "Two of these three" with one met
 and one not checked is not checked; with none met and one not checked, it is
@@ -175,6 +185,9 @@ The headline for an area is one of:
 - **Not in the best match so far**, with what is missing, when it was cut off
 - **On track**, when everything checkable is done, in progress or registered
 - **On track, as far as we can check**, listing what we could not
+- **We can't check this yet**, when no course counts toward anything we could
+  check. Some concentrations, such as Public Health Studies, are only tag
+  rules, and an empty plan must not read as on track
 
 It never says "you will graduate".
 
