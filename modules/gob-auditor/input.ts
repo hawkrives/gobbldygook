@@ -118,7 +118,7 @@ function courseType(semester: number): string {
 }
 
 /** Real course data leaves out fields that don't apply, such as lab credits. */
-type StoredCourse = Omit<Course, "credits" | "gereqs" | "section"> &
+export type StoredCourse = Omit<Course, "credits" | "gereqs" | "section"> &
   Partial<Pick<Course, "credits" | "gereqs" | "section">>
 
 function buildCourse(course: StoredCourse, now: Term): AuditorCourse {

@@ -1,4 +1,5 @@
 import type { AreaIndexEntry, Emphasis } from "./area-index.ts"
+import type { DeclaredArea } from "./input.ts"
 
 /** An area as a student's plan stores it. */
 export type Study = { readonly type: string; readonly name: string }
@@ -130,5 +131,48 @@ export function matchAreas({
       }
     }
     return { kind: "unknown", study }
+  })
+}
+
+/**
+ * List the areas a student has declared, for the auditor. Areas we have no
+ * rules for are listed too, because degrees require a declared major.
+ */
+export function declareAreas(matches: readonly AreaMatch[]): DeclaredArea[] {
+  const degrees = matches.flatMap((m) =>
+    m.kind === "match" && m.area.type === "degree" ? [m.area.code] : [],
+  )
+
+  return matches.map((match): DeclaredArea => {
+    switch (match.kind) {
+      case "match": {
+        const { code, type, name, degree } = match.area
+        return { code, kind: type, name, degree }
+      }
+      case "emphasis": {
+        const { code, name } = match.emphasis
+        return { code, kind: "emphasis", name, degree: match.area.degree }
+      }
+      case "choose":
+      case "not-yet":
+      case "unknown":
+      default: {
+        const { type, name } = match.study
+        const kind = type.toLowerCase()
+        return {
+          // No area has a code like this, so no rules can mistake it for one
+          code: studyKey(match.study),
+          kind:
+            kind === "degree" || kind === "major" || kind === "emphasis"
+              ? kind
+              : "concentration",
+          name,
+          degree:
+            (match.kind === "choose" ? match.options[0]?.degree : null) ??
+            degrees[0] ??
+            null,
+        }
+      }
+    }
   })
 }

@@ -1,5 +1,5 @@
 import type { AreaIndexEntry, AreaType } from "../area-index.ts"
-import { matchAreas } from "../match-areas.ts"
+import { declareAreas, matchAreas } from "../match-areas.ts"
 
 const entry = (
   type: AreaType,
@@ -131,5 +131,49 @@ describe("matchAreas", () => {
     expect(match(2026, [["emphasis", "Public History"]])[0]?.kind).toBe(
       "unknown",
     )
+  })
+})
+
+describe("declareAreas", () => {
+  it("lists matched areas and emphases by code", () => {
+    const matches = match(2026, [
+      ["degree", "Bachelor of Arts"],
+      ["major", "History"],
+      ["emphasis", "Public History"],
+    ])
+    expect(declareAreas(matches)).toEqual([
+      { code: "B.A.", kind: "degree", name: "B.A.", degree: null },
+      { code: "350", kind: "major", name: "History", degree: "B.A." },
+      { code: "737", kind: "emphasis", name: "Public History", degree: "B.A." },
+    ])
+  })
+
+  it("still lists a major we can't check, so the degree sees one", () => {
+    const matches = match(2020, [
+      ["degree", "Bachelor of Arts"],
+      ["major", "Biomedical Studies"],
+      ["major", "Philosophy"],
+      ["Something", "Else"],
+    ])
+    expect(declareAreas(matches).slice(1)).toEqual([
+      {
+        code: "major/biomedical studies",
+        kind: "major",
+        name: "Biomedical Studies",
+        degree: "B.A.",
+      },
+      {
+        code: "major/philosophy",
+        kind: "major",
+        name: "Philosophy",
+        degree: "B.A.",
+      },
+      {
+        code: "something/else",
+        kind: "concentration",
+        name: "Else",
+        degree: "B.A.",
+      },
+    ])
   })
 })
