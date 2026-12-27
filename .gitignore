@@ -22,6 +22,9 @@ playwright-report/
 blob-report/
 flakiness-report/
 
+# The auditor and area rules, from `mise run fetch-auditor`
+modules/gob-web/static/auditor/
+
 # The build artifacts
 build*/
 coverage/
