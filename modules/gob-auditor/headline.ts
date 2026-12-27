@@ -1,9 +1,11 @@
+import { answer, hasCourses, isMet } from "./answer.ts"
 import type { AuditArea, AuditNode } from "./types.ts"
 
 export type Headline =
   | "not-yet"
   | "not-in-best-match"
   | "on-track"
+  | "on-track-with-grades"
   | "on-track-as-far-as-we-can-check"
   | "cannot-check"
 
@@ -21,6 +23,9 @@ export function headline(
   if (status !== "not-checked") {
     return "on-track"
   }
+  if (answer(result) === "covered") {
+    return "on-track-with-grades"
+  }
   // Some areas are nothing but rules we can't check. Calling an empty plan
   // "on track" for one of those would be misleading.
   return hasProgress(result)
@@ -30,12 +35,7 @@ export function headline(
 
 /** Does any course count toward a rule that we could check? */
 function hasProgress(node: AuditNode): boolean {
-  if (node.kind === "course" || node.kind === "query") {
-    const isMet = node.status !== "not-met" && node.status !== "not-checked"
-    const counted =
-      node.courses.length > 0 ||
-      (node.kind === "query" && node.checks.some((c) => c.clbids.length > 0))
-    return isMet && counted
-  }
-  return node.children.some(hasProgress)
+  return node.children.length > 0
+    ? node.children.some(hasProgress)
+    : isMet(node) && hasCourses(node)
 }

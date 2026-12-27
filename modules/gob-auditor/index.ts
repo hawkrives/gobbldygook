@@ -1,3 +1,4 @@
+export { answer, type Answer, isMet, requiredParts } from "./answer.ts"
 export { type AreaFile, type AreaIndexEntry, buildIndex } from "./area-index.ts"
 export { headline, type Headline } from "./headline.ts"
 export {
