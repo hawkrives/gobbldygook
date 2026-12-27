@@ -1,0 +1,205 @@
+{
+  "code": "T400",
+  "degree": "B.A.",
+  "gpa": "3.00",
+  "kind": "concentration",
+  "limit": [],
+  "max_rank": "3",
+  "name": "Fixture: exceptions",
+  "ok": false,
+  "overridden": false,
+  "path": ["$"],
+  "rank": "1.5",
+  "result": {
+    "at_most": false,
+    "audit": [],
+    "audit_status": "waived",
+    "count": 3,
+    "items": [
+      {
+        "allow_claimed": false,
+        "ap": null,
+        "auto_waived": false,
+        "claims": [
+          {
+            "claimed_by": ["$", ".count", "[0]", "*DEPT 101"],
+            "clbid": "DEPT 101 2018-1",
+            "crsid": "DEPT 101"
+          }
+        ],
+        "clbid": null,
+        "course": "DEPT 101",
+        "crsid": null,
+        "excluded_clbids": [],
+        "forced": false,
+        "from_claimed": false,
+        "grade": null,
+        "grade_option": null,
+        "hidden": false,
+        "inserted": false,
+        "institution": null,
+        "matched_scedid": null,
+        "max_rank": "1",
+        "name": null,
+        "optional": false,
+        "overridden": false,
+        "path": ["$", ".count", "[0]", "*DEPT 101"],
+        "rank": "1",
+        "section": null,
+        "state": "result",
+        "status": "done",
+        "sub_type": null,
+        "term": null,
+        "type": "course",
+        "year": null
+      },
+      {
+        "in_gpa": true,
+        "is_audited": false,
+        "is_contract": false,
+        "is_disjoint": null,
+        "max_rank": "1",
+        "message": null,
+        "name": "Electives",
+        "overridden": false,
+        "path": ["$", ".count", "[1]", "%Electives"],
+        "rank": "0.5",
+        "result": {
+          "allow_claimed": false,
+          "assertions": [
+            {
+              "data-type": "course",
+              "evaluated": true,
+              "expected": "2",
+              "inserted_clbids": [],
+              "key": "count(courses)",
+              "max_rank": "1",
+              "operator": "GreaterThanOrEqualTo",
+              "path": [
+                "$",
+                ".count",
+                "[1]",
+                "%Electives",
+                ".query",
+                ".assertions",
+                "[0]",
+                ".assert"
+              ],
+              "rank": "0.5",
+              "resolved": "1",
+              "resolved_clbids": ["DEPT 201 2019-1"],
+              "resolved_items": ["DEPT 201 2019-1"],
+              "status": "needs-more-items",
+              "type": "assertion",
+              "where": null
+            }
+          ],
+          "claims": [
+            {
+              "claimed_by": ["$", ".count", "[1]", "%Electives", ".query"],
+              "clbid": "DEPT 201 2019-1",
+              "crsid": "DEPT 201"
+            }
+          ],
+          "data-type": "course",
+          "failures": [],
+          "include_failed": false,
+          "inserted": [],
+          "limit": [],
+          "max_rank": "1",
+          "output": [
+            {
+              "key": "scedid",
+              "type": "class",
+              "value": null
+            }
+          ],
+          "overridden": false,
+          "path": ["$", ".count", "[1]", "%Electives", ".query"],
+          "rank": "0.5",
+          "source": "courses",
+          "state": "result",
+          "status": "needs-more-items",
+          "type": "query",
+          "where": {
+            "predicates": [
+              {
+                "expected": "DEPT",
+                "key": "subject",
+                "operator": "EqualTo",
+                "type": "predicate"
+              },
+              {
+                "expected": 200,
+                "key": "level",
+                "operator": "EqualTo",
+                "type": "predicate"
+              }
+            ],
+            "type": "pred--and"
+          }
+        },
+        "state": "result",
+        "status": "needs-more-items",
+        "type": "requirement"
+      },
+      {
+        "in_gpa": true,
+        "is_audited": false,
+        "is_contract": false,
+        "is_disjoint": null,
+        "max_rank": "1",
+        "message": null,
+        "name": "Capstone",
+        "overridden": false,
+        "path": ["$", ".count", "[2]", "%Capstone"],
+        "rank": "0",
+        "result": {
+          "allow_claimed": false,
+          "ap": null,
+          "auto_waived": false,
+          "claims": [],
+          "clbid": null,
+          "course": "DEPT 399",
+          "crsid": null,
+          "excluded_clbids": [],
+          "forced": false,
+          "from_claimed": false,
+          "grade": null,
+          "grade_option": null,
+          "hidden": false,
+          "inserted": false,
+          "institution": null,
+          "matched_scedid": null,
+          "max_rank": "1",
+          "name": null,
+          "optional": false,
+          "overridden": false,
+          "path": ["$", ".count", "[2]", "%Capstone", "*DEPT 399"],
+          "rank": "0",
+          "section": null,
+          "state": "rule",
+          "status": "empty",
+          "sub_type": null,
+          "term": null,
+          "type": "course",
+          "year": null
+        },
+        "state": "rule",
+        "status": "empty",
+        "type": "requirement"
+      }
+    ],
+    "max_rank": "3",
+    "overridden": false,
+    "path": ["$", ".count"],
+    "rank": "1.5",
+    "state": "result",
+    "status": "needs-more-items",
+    "type": "count"
+  },
+  "state": "result",
+  "status": "needs-more-items",
+  "type": "area",
+  "version": 3
+}
