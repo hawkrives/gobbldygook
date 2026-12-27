@@ -14,19 +14,33 @@ import {
   readdir,
   readFile,
   rm,
+  stat,
   writeFile,
 } from "node:fs/promises"
 import { tmpdir } from "node:os"
-import { join, sep } from "node:path"
+import { basename, join, sep } from "node:path"
+import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
 
 import { type AreaFile, buildIndex } from "@gob/auditor"
 import * as yaml from "js-yaml"
+import { version as pyodideVersion } from "pyodide"
 
-import sources from "./auditor-sources.json" with { type: "json" }
+import pinned from "./auditor-sources.json" with { type: "json" }
+
+// Python itself comes from npm, so package.json pins it
+const sources = { ...pinned, pyodide: pyodideVersion }
 
 const run = promisify(execFile)
 const output = join(import.meta.dirname, "../static/auditor")
+
+/** What Pyodide needs to run Python. The rest is documentation. */
+const PYODIDE_FILES = [
+  "pyodide-lock.json",
+  "pyodide.asm.mjs",
+  "pyodide.asm.wasm",
+  "python_stdlib.zip",
+]
 
 /** Parts of the auditor that only its server and command line use. */
 const UNUSED = /^(bin|dotenv|fixtures|server|testbed)\/|^__main__\.py$/
@@ -103,29 +117,56 @@ async function build(temp: string): Promise<string> {
     }),
   )
   const index = buildIndex(files)
-  const specs = new Map(files.map(({ path, spec }) => [path, spec]))
+  const specs = new Map(
+    files.map(({ path, spec }) => [path, spec as { code: unknown }]),
+  )
   for (const { code, source } of index) {
-    const { code: written } = specs.get(source) as { code: unknown }
-    if (String(written) !== code) {
-      console.warn(`${source} says its code is ${String(written)}`)
+    const spec = specs.get(source)
+    if (spec && String(spec.code) !== code) {
+      console.warn(`${source} says its code is ${String(spec.code)}`)
+      spec.code = code
     }
   }
 
   const result = join(temp, "auditor")
   await mkdir(join(result, "areas"), { recursive: true })
+  await mkdir(join(result, "pyodide"))
   const save = (path: string, data: Readonly<Buffer> | string) =>
     writeFile(join(result, path), data)
 
+  // Pyodide reads the wheel's name to learn what is in it
+  const wheel = basename(new URL(sources.attrs.url).pathname)
+  const pyodide = fileURLToPath(new URL(".", import.meta.resolve("pyodide")))
+
   await Promise.all([
-    save("index.json", JSON.stringify({ sources, areas: index })),
     save("dp.json", JSON.stringify(Object.fromEntries(python))),
-    // Pyodide reads the wheel's name to learn what is in it
-    save(new URL(sources.attrs.url).pathname.split("/").at(-1) ?? "", attrs),
+    save(wheel, attrs),
+    ...PYODIDE_FILES.map((name) =>
+      cp(join(pyodide, name), join(result, "pyodide", name)),
+    ),
     save("LICENSE.txt", await readFile(join(auditor, "LICENSE"))),
     ...index.map(({ file, source }) =>
       save(join("areas", file), JSON.stringify(specs.get(source))),
     ),
   ])
+
+  // Written last, so an index means everything else is there. The app uses the
+  // size to show how much of the download is left.
+  const downloads = ["dp.json", wheel].concat(
+    PYODIDE_FILES.map((name) => `pyodide/${name}`),
+  )
+  const sizes = await Promise.all(
+    // Pyodide imports its script, so the app can't see how that is going
+    downloads
+      .filter((path) => !path.endsWith(".mjs"))
+      .map(async (path) => (await stat(join(result, path))).size),
+  )
+  const downloadSize = sizes.reduce((a, b) => a + b, 0)
+  await save(
+    "index.json",
+    JSON.stringify({ sources, wheel, downloadSize, areas: index }),
+  )
+
   console.log(`Saved ${python.length} Python files and ${index.length} areas`)
   return result
 }

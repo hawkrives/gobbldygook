@@ -42,6 +42,7 @@
     "plur": "3.1.1",
     "present": "1.0.0",
     "pretty-ms": "6.0.1",
+    "pyodide": "314.0.8",
     "quick-lru": "5.1.1",
     "react": "18.3.1",
     "react-dnd": "^7.4.5",

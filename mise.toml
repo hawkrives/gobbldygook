@@ -6,8 +6,15 @@ node = "24"
 "build-dev" = { dir = "{{ config_root }}/modules/gob-web", run = "node --run build-dev" }
 "build-peg" = { dir = "{{ config_root }}/modules/gob-hanson-format", run = "node --run build" }
 "changeset" = { run = "./node_modules/.bin/changeset", description = "Record a user-facing change for the changelog" }
-"check" = { depends = ["lint", "typecheck", "test", "format-check"], description = "Run all code quality checks" }
-"e2e" = { depends = ["build"], run = "./node_modules/.bin/playwright test", description = "Build the web app and run the Playwright end-to-end tests" }
+"check" = { depends = [
+  "lint",
+  "typecheck",
+  "test",
+  "format-check",
+], description = "Run all code quality checks" }
+"e2e" = { depends = [
+  "build",
+], run = "./node_modules/.bin/playwright test", description = "Build the web app and run the Playwright end-to-end tests" }
 "fetch-auditor" = { dir = "{{ config_root }}/modules/gob-web", run = "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/fetch-auditor.ts", description = "Download the Degreepath auditor and the area rules" }
 "count" = "echo $(fd -e scss | wc -l) files && echo $(fd -e scss | xargs wc -l | gsort | tail -n1) lines"
 "cover" = "./node_modules/.bin/vitest run --coverage && open coverage/index.html"
@@ -16,5 +23,8 @@ node = "24"
 "format-check" = "./node_modules/.bin/oxfmt --check '{*,.*,{.circleci,modules,config,scripts,e2e}/**/*}.{js,mjs,mts,ts,tsx,json,scss,yml,yaml,md}'"
 "netlify" = "mise run build"
 "start" = { dir = "{{ config_root }}/modules/gob-web", run = "node --run start" }
-"test" = "./node_modules/.bin/vitest run"
-"typecheck" = { run = ["./node_modules/.bin/tsc -p .", "./node_modules/.bin/tsc -p modules/gob-web"], description = "Typecheck the TypeScript source" }
+"test" = { depends = ["fetch-auditor"], run = "./node_modules/.bin/vitest run" }
+"typecheck" = { run = [
+  "./node_modules/.bin/tsc -p .",
+  "./node_modules/.bin/tsc -p modules/gob-web",
+], description = "Typecheck the TypeScript source" }
