@@ -102,6 +102,9 @@ Each course in the active schedules becomes one auditor course:
 - A course in two active schedules is sent once. The auditor crashes otherwise.
 - Courses the student made up are included, with whatever fields they have.
 
+An area we have no rules for is still sent as declared, because the degree
+requires a major.
+
 Gobbldygook has no grades, but the auditor needs one, so finished courses are
 sent as an A. Any rule that depends on grades is then marked as not checked
 (see below).
@@ -131,6 +134,10 @@ start in 2015-16, so someone who enrolled before then is told that. Emphases are
 - The worker steps through the auditor's progress messages and yields between
   batches. A newer plan, or leaving the student, stops the old audit without
   restarting Python.
+- Stopping early keeps the better of the two rounds, because the second starts
+  over and may not have got as far.
+- If the worker says nothing for 45 seconds, the page gives up on it and offers
+  a retry.
 - It sends the page the estimate, how many combinations it has tried, and the
   time spent, a few times a second.
 - A Python error, a failed download or a crashed worker gives an error with a
