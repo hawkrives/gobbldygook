@@ -117,24 +117,42 @@ function courseType(semester: number): string {
   }
 }
 
-/** Real course data leaves out fields that don't apply, such as lab credits. */
-export type StoredCourse = Omit<Course, "credits" | "gereqs" | "section"> &
-  Partial<Pick<Course, "credits" | "gereqs" | "section">>
+/**
+ * Real course data leaves out fields that don't apply, such as lab credits.
+ * Courses that a student made up may leave out almost anything.
+ */
+type RequiredField = "clbid" | "semester" | "year"
+export type StoredCourse = Pick<Course, RequiredField> &
+  Partial<Omit<Course, RequiredField>>
 
 function buildCourse(course: StoredCourse, now: Term): AuditorCourse {
-  const { credits = 0, gereqs = [], section = "", semester, year } = course
+  const {
+    clbid,
+    credits = 0,
+    crsid = clbid,
+    department = "",
+    gereqs = [],
+    level: storedLevel,
+    name = "",
+    number = "",
+    section,
+    semester,
+    type = "",
+    year,
+  } = course
   const finished = isFinished({ year, semester }, now)
   const isStOlaf = semester !== NOT_ST_OLAF
-  const level = Number.isFinite(course.level)
-    ? course.level
-    : Math.floor((Number.parseInt(String(course.number), 10) || 0) / 100) * 100
+  const level =
+    storedLevel !== undefined && Number.isFinite(storedLevel)
+      ? storedLevel
+      : Math.floor((Number.parseInt(String(number), 10) || 0) / 100) * 100
 
   return {
     attributes: [],
-    clbid: course.clbid,
+    clbid,
     course_type: courseType(semester),
     credits: String(credits),
-    crsid: course.crsid,
+    crsid,
     // Gobbldygook has no grades. `missing.ts` relies on finished courses being
     // sent as an A, taken for a grade.
     flag_gpa: finished,
@@ -148,11 +166,11 @@ function buildCourse(course: StoredCourse, now: Term): AuditorCourse {
     grade_points: finished ? "4.00" : "0.00",
     institution_short: isStOlaf ? "STOLAF" : "",
     level,
-    name: course.name,
-    number: String(course.number),
-    section,
-    sub_type: SUB_TYPES.get(course.type.toLowerCase()) ?? "",
-    subject: course.department,
+    name,
+    number: String(number),
+    section: section ?? "",
+    sub_type: SUB_TYPES.get(type.toLowerCase()) ?? "",
+    subject: department,
     term: String(semester),
     transcript_code: "",
     year,

@@ -191,6 +191,24 @@ describe("buildStudent", () => {
     expect(JSON.parse(JSON.stringify(student))).toEqual(student)
   })
 
+  it("copes with a made-up course that has almost nothing", () => {
+    const student = buildStudent({
+      matriculation: 2025,
+      areas: [],
+      courses: [{ clbid: "mine", year: 2025, semester: 9 }],
+      now,
+    })
+    expect(student.courses[0]).toMatchObject({
+      clbid: "mine",
+      crsid: "mine",
+      subject: "",
+      number: "",
+      level: 0,
+      name: "",
+    })
+    expect(JSON.parse(JSON.stringify(student))).toEqual(student)
+  })
+
   it("sends a course once, however many schedules it is in", () => {
     const { courses } = build({ clbid: "7" }, { clbid: "8" }, { clbid: "7" })
     expect(courses.map((c) => c.clbid)).toEqual(["7", "8"])
