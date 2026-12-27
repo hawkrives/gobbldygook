@@ -69,7 +69,7 @@ Student ──> input ──> audit worker ──> reader ──> results screen
 | Reader         | `modules/gob-auditor/read.ts`        | Check and simplify the auditor's result JSON  |
 | Worker         | `modules/gob-web/workers/audit.*.ts` | Load Python, run audits, enforce a time limit |
 | Results screen | `modules/gob-web/modules/audit/`     | Show the reader's output                      |
-| Fetch script   | `scripts/fetch-auditor.mjs`          | Collect the Python code and area files        |
+| Fetch script   | `gob-web/scripts/fetch-auditor.ts`   | Collect the Python code and area files        |
 
 `gob-auditor` has no React or worker code, so plain unit tests cover it.
 
@@ -95,7 +95,11 @@ Each course in the active schedules becomes one auditor course:
 - `gereqs`, `credits`, `level`, `crsid` and `clbid` are copied across.
 - A course in a finished term counts as done. The current term is in progress.
   Later terms are registered. The auditor reports these three separately.
-- Labs, seminars and similar types map to the auditor's `sub_type`.
+- Labs, seminars and similar types map to the auditor's `sub_type`. The course
+  data calls every ordinary course "Research", so that one is ignored.
+- Transfer and AP credit counts as done once its year has started. A term abroad
+  is in progress until its year ends.
+- A course in two active schedules is sent once. The auditor crashes otherwise.
 - Courses the student made up are included, with whatever fields they have.
 
 Gobbldygook has no grades, but the auditor needs one, so finished courses are
@@ -105,10 +109,11 @@ sent as an A. Any rule that depends on grades is then marked as not checked
 The catalog year is the student's matriculation year. The auditor's rule
 applies: use the newest file at or before that year.
 
-Areas are matched by name, type and degree through the index, plus a short
+Areas are matched by name and type through the index, plus a short
 list of aliases such as "Bachelor of Arts" to "B.A.". Philosophy (three codes)
 and Neuroscience (two) are ambiguous, so the student picks one. An area with
-no match says so. It never falls back to a similar name.
+no match says so. It never falls back to a similar name. Many areas
+start in 2015-16, so someone who enrolled before then is told that. Emphases are checked as part of their major.
 
 ### Worker
 
@@ -258,7 +263,7 @@ separate from the mobile layout in #3162.
 - **Not official.** `stolaf-areas` reflects one reading of the catalog. The
   screen links to the registrar and says the college has the final word.
 
-## Open question
+## Permission
 
-`stolaf-areas` has no license file, and several people have contributed.
-Is it fine to ship its rules with the site?
+`stolaf-areas` has no license file. The maintainer confirmed on 2026-12-27
+that Gobbldygook may use it.
