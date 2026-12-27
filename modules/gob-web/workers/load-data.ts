@@ -2,6 +2,7 @@ import uniqueId from "lodash/uniqueId.js"
 import { status, text } from "@gob/lib"
 import type { AnyAction, Dispatch } from "redux"
 import * as notificationActions from "../modules/notifications/redux/actions.ts"
+import { trackAreasLoad } from "../helpers/areas-settled.ts"
 import LoadDataWorker from "./load-data.worker.ts?worker"
 import mem from "mem"
 
@@ -129,10 +130,10 @@ export async function loadDataForTerm(term: number): Promise<void> {
 }
 
 export default async function loadData() {
-  const infoFiles = [COURSE_URL, AREA_URL]
-
   if (navigator.onLine) {
-    await Promise.all(infoFiles.map(loadDataFile))
+    let areas = loadDataFile(AREA_URL)
+    trackAreasLoad(areas)
+    await Promise.all([loadDataFile(COURSE_URL), areas])
   } else {
     if (!globalThis._dispatch) {
       return

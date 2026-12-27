@@ -1,0 +1,12 @@
+{
+  "name": "Gobbldygook",
+  "short_name": "Gobbldygook",
+  "description": "A course scheduler for students at St. Olaf College",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f7f8",
+  "theme_color": "#f4f7f8",
+  "icons": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

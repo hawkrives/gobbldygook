@@ -173,3 +173,78 @@ test.describe("creating a student", () => {
     ).toBeVisible()
   })
 })
+
+test.describe("creating a student while areas download", () => {
+  const MAJORS = /gobbldygook-area-data\/majors\//
+
+  test("the pickers fill in once the areas arrive", async ({
+    page,
+    context,
+  }) => {
+    let release = () => {}
+    let held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await context.route(MAJORS, async (route) => {
+      await held
+      await route.fallback()
+    })
+    await page.goto("/create/manual")
+
+    let majors = page.locator(".react-select").nth(1)
+    await majors.click()
+    await expect(majors.getByText("Loading...")).toBeVisible()
+
+    release()
+    await expect(
+      page.getByRole("option", { name: "Computer Science" }),
+    ).toBeVisible()
+  })
+
+  test("the pickers say when the areas couldn't download", async ({
+    page,
+    context,
+  }) => {
+    await context.route(MAJORS, (route) => route.abort())
+    await page.goto("/create/manual")
+
+    await page.locator(".react-select").nth(1).click()
+    await expect(
+      page.getByText("Couldn’t download the areas. Reload to try again."),
+    ).toBeVisible()
+  })
+
+  test("requirements load once the areas arrive", async ({
+    page,
+    app,
+    context,
+  }) => {
+    let release = () => {}
+    let held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await context.route(MAJORS, async (route) => {
+      await held
+      await route.fallback()
+    })
+    await page.goto("/")
+    await app.seedStudents({
+      id: "grace",
+      name: "Grace Hopper",
+      majors: ["Computer Science"],
+      schedules: [{ year: FIRST_YEAR, semester: FALL, courses: ["CSCI 121"] }],
+    })
+    await page.goto("/student/grace")
+    await page
+      .getByRole("heading", { name: "Computer Science", exact: true })
+      .click()
+    await expect(page.getByText("Principles of Computer Science")).toBeVisible()
+    await expect(page.locator(".area--loading")).toBeVisible()
+    await expect(page.locator(".area--error")).toBeHidden()
+
+    release()
+    await expect(
+      page.getByRole("heading", { name: "Foundations", level: 2 }),
+    ).toBeVisible()
+  })
+})

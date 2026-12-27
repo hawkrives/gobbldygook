@@ -4,6 +4,7 @@ import type { HansonFile, ParsedHansonFile } from "@gob/hanson-format"
 import some from "lodash/some.js"
 import maxBy from "lodash/maxBy.js"
 import type { AreaQuery } from "@gob/object-student"
+import { areasSettled } from "./areas-settled.ts"
 
 type DatabaseQuery = {
   name: ReadonlyArray<string>
@@ -69,10 +70,16 @@ function loadAreaFromDatabase(
     })
 }
 
-export function loadArea(
+export async function loadArea(
   areaQuery: AreaQuery,
 ): Promise<ResultOrError<ParsedHansonFile>> {
   let { name, type, revision } = areaQuery
 
-  return loadAreaFromDatabase({ name, type, revision })
+  let area = await loadAreaFromDatabase({ name, type, revision })
+  if (area.error) {
+    // it may still be downloading, so look again once that's done
+    await areasSettled()
+    area = await loadAreaFromDatabase({ name, type, revision })
+  }
+  return area
 }
