@@ -1,0 +1,14 @@
+{
+  "auditor": {
+    "repo": "degreepath-core/auditor",
+    "commit": "85c6c4472b203822804378c47999ef92c95b20eb"
+  },
+  "areas": {
+    "repo": "degreepath/stolaf-areas",
+    "commit": "39a73cfc778c8ca5d1fa0a6e25cebf5ad261eb6f"
+  },
+  "attrs": {
+    "url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+    "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+  }
+}
