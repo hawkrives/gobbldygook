@@ -7,6 +7,8 @@ import {
   course,
   inCsci,
   notTaggedAs,
+  forGrade,
+  notPassFail,
   passFail,
   predicate,
   query,
@@ -75,6 +77,14 @@ describe("rules that depend on missing data", () => {
     expect(status(atLeast("done", cOrHigher))).toBe("not-checked: grades")
     expect(status(atLeast("empty", cOrHigher))).toBe("not-met")
   })
+
+  it.each([forGrade, notPassFail])(
+    "knows S/U courses could only take away from graded ones (%#)",
+    (where) => {
+      expect(status(atLeast("done", where))).toBe("not-checked: grades")
+      expect(status(atLeast("needs-more-items", where))).toBe("not-met")
+    },
+  )
 
   it.each([
     ["at most", atMost, "tags", taggedAs],

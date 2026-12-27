@@ -28,6 +28,8 @@ export const taggedAs = predicate("attributes", "EqualTo", "csci_elective")
 export const notTaggedAs = predicate("attributes", "NotEqualTo", "csci_basic")
 export const cOrHigher = predicate("grade", "GreaterThanOrEqualTo", "C")
 export const passFail = predicate("grade_option", "EqualTo", "s/u")
+export const notPassFail = predicate("grade_option", "NotEqualTo", "s/u")
+export const forGrade = predicate("grade_option", "EqualTo", "grade")
 export const inCsci = predicate("subject", "EqualTo", "CSCI")
 
 export function assertion(status: string, rest: Json = {}): Json {

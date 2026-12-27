@@ -64,6 +64,26 @@ const KNOWN_KEYS: ReadonlySet<string> = new Set([
   "year",
 ])
 
+/**
+ * We send every course as taken for a grade, so real S/U choices could only
+ * remove courses from "graded", and only add them to "S/U".
+ */
+function choiceEffect(rule: Raw): Effect {
+  const operator = rule.string("operator")
+  switch (operator) {
+    case "EqualTo":
+      return rule.string("expected") === "grade"
+        ? removes("grades")
+        : adds("grades")
+    case "NotEqualTo":
+      return rule.string("expected") === "grade"
+        ? adds("grades")
+        : removes("grades")
+    default:
+      return either("grades")
+  }
+}
+
 function comparisonEffect(rule: Raw): Effect {
   const key = rule.string("key")
   const operator = rule.string("operator")
@@ -93,6 +113,7 @@ function comparisonEffect(rule: Raw): Effect {
           return either("grades")
       }
     case "grade_option":
+      return choiceEffect(rule)
     case "is_in_gpa":
     case "gpa":
       return either("grades")
